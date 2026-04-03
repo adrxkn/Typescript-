@@ -8,11 +8,17 @@ const REFRESH_COOKIE_OPTIONS = {
   httpOnly: true,
   secure: process.env.NODE_ENV === 'production',
   sameSite: 'strict' as const,
-  maxAge: 7 * 24 * 60 * 60 * 1000, // 7 days in milliseconds
+  maxAge: 7 * 24 * 60 * 60 * 1000, 
 }
 
 export const register = async (req: Request, res: Response): Promise<void> => {
+  console.log(process.env.DATABASE_URL)
   const result = registerSchema.safeParse(req.body)
+  console.log('safeParse result:', JSON.stringify(result, null, 2))
+  console.log('result.success:', result.success)
+  if (!result.success) {
+    console.log('zod errors:', JSON.stringify(result.error, null, 2))
+  }
 
   if (!result.success) {
     res.status(400).json({
@@ -22,7 +28,11 @@ export const register = async (req: Request, res: Response): Promise<void> => {
     return
   }
 
-  const { email, username, password } = result.data
+  const { email, username, password } = result.data as {
+    email: string
+    username: string
+    password: string
+  }
 
   try {
     const existingUser = await prisma.user.findFirst({
@@ -47,7 +57,6 @@ export const register = async (req: Request, res: Response): Promise<void> => {
     const accessToken = generateAccessToken({ userId: user.id, email: user.email })
     const refreshToken = generateRefreshToken({ userId: user.id })
 
-    // store refresh token hashed — raw token is never persisted
     const tokenHash = await bcrypt.hash(refreshToken, 10)
     await prisma.refreshToken.create({
       data: {
@@ -58,7 +67,6 @@ export const register = async (req: Request, res: Response): Promise<void> => {
     })
 
     res.cookie('refreshToken', refreshToken, REFRESH_COOKIE_OPTIONS)
-
     res.status(201).json({
       accessToken,
       user: {
@@ -68,9 +76,11 @@ export const register = async (req: Request, res: Response): Promise<void> => {
         createdAt: user.createdAt,
       },
     })
-  } catch {
+  } catch (error) {
+    console.error('Register error:', error instanceof Error ? error.message : error)
+    console.error('Stack:', error instanceof Error ? error.stack : 'no stack')
     res.status(500).json({ message: 'Internal server error' })
-  }
+  } 
 }
 
 export const login = async (req: Request, res: Response): Promise<void> => {
@@ -84,13 +94,15 @@ export const login = async (req: Request, res: Response): Promise<void> => {
     return
   }
 
-  const { email, password } = result.data
+  const { email, password } = result.data as {
+    email: string
+    password: string
+  }
 
   try {
     const user = await prisma.user.findUnique({ where: { email } })
 
-    // check user exists and password matches in the same block —
-    // avoids leaking whether an email is registered via different error messages
+    // check user exists and password matches in the same block; avoids leaking whether an email is registered via different error messages
     const passwordValid = user
       ? await bcrypt.compare(password, user.passwordHash)
       : false
