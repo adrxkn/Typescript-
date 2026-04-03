@@ -4,7 +4,6 @@ import { prisma } from '../config/prisma'
 import { generateAccessToken, generateRefreshToken, verifyRefreshToken } from '../utils/jwt'
 import { registerSchema, loginSchema } from '../utils/validation'
 
-// cookie config — httpOnly prevents JS access, reducing XSS risk
 const REFRESH_COOKIE_OPTIONS = {
   httpOnly: true,
   secure: process.env.NODE_ENV === 'production',
