@@ -1,5 +1,11 @@
+import axios from 'axios'
 import api from './api'
 import { AuthTokens } from '@/types'
+
+const plainAxios = axios.create({
+  baseURL: process.env.NEXT_PUBLIC_API_URL,
+  withCredentials: true,
+})
 
 export const authService = {
   async register(data: {
@@ -24,7 +30,7 @@ export const authService = {
   },
 
   async refresh(): Promise<{ accessToken: string }> {
-    const response = await api.post<{ accessToken: string }>('/auth/refresh')
+    const response = await plainAxios.post<{ accessToken: string }>('/auth/refresh')
     return response.data
   },
 }
