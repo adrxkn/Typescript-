@@ -1,6 +1,6 @@
 # Task Management System
 
-A full-stack task management web application built with Node.js, TypeScript, Next.js, and PostgreSQL. Features JWT authentication with refresh token rotation, full CRUD task management, and a responsive UI.
+A full-stack task management web application written in TypeScript, with a Node.js + Express backend and Next.js frontend. Uses PostgreSQL via Prisma ORM, deployed on Railway (backend) and Vercel (frontend). Features JWT authentication with refresh token rotation, full CRUD task management, and a responsive UI built for both desktop and mobile.
 
 **Live Demo:** https://task-management-system-one-beryl.vercel.app
 <br>
