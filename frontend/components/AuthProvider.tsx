@@ -9,23 +9,27 @@ export default function AuthProvider({ children }: { children: React.ReactNode }
   const { setAuth, clearAuth } = useAuthStore()
   const [isRestoring, setIsRestoring] = useState(true)
 
-  useEffect(() => {
+    useEffect(() => {
+    let cancelled = false
+
     const restoreSession = async () => {
-      try {
-        // attempt to get a new access token using the httpOnly refresh cookie, if the cookie exists and is valid, this silently restores the session
+        try {
         const { accessToken } = await authService.refresh()
+        if (cancelled) return
         const profileRes = await api.get('/auth/me')
+        if (cancelled) return
         setAuth(profileRes.data.user, accessToken)
-      } catch {
-        // if no valid refresh token then the user needs to sign in
-        clearAuth()
-      } finally {
-        setIsRestoring(false)
-      }
+        } catch {
+        if (!cancelled) clearAuth()
+        } finally {
+        if (!cancelled) setIsRestoring(false)
+        }
     }
 
     restoreSession()
-  }, [])
+
+    return () => { cancelled = true }
+    }, [])
 
   if (isRestoring) {
     return (

@@ -17,8 +17,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body className={inter.className}>
         <AuthProvider>
           {children}
+          <Toaster position="top-right" />
         </AuthProvider>
-        <Toaster position="top-right" />
       </body>
     </html>
   )
