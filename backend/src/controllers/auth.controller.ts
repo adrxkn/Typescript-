@@ -202,6 +202,24 @@ export const refresh = async (req: Request, res: Response): Promise<void> => {
   }
 }
 
+export const me = async (req: Request, res: Response): Promise<void> => {
+  try {
+    const user = await prisma.user.findUnique({
+      where: { id: req.user!.userId },
+      select: { id: true, email: true, username: true, createdAt: true },
+    })
+
+    if (!user) {
+      res.status(404).json({ message: 'User not found' })
+      return
+    }
+
+    res.status(200).json({ user })
+  } catch {
+    res.status(500).json({ message: 'Internal server error' })
+  }
+}
+
 export const logout = async (req: Request, res: Response): Promise<void> => {
   const token = req.cookies?.refreshToken
 
