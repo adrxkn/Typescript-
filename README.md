@@ -3,7 +3,12 @@
 A full-stack task management web application built with Node.js, TypeScript, Next.js, and PostgreSQL. Features JWT authentication with refresh token rotation, full CRUD task management, and a responsive UI.
 
 **Live Demo:** https://task-management-system-one-beryl.vercel.app
+<br>
+<br>
 
+Dashboard Demo <br>
+
+<img width="1919" height="932" alt="image" src="https://github.com/user-attachments/assets/0523f32d-a79c-4a2c-8ad6-fc6c78c31717" />
 
 ## Features
 
@@ -31,6 +36,14 @@ A full-stack task management web application built with Node.js, TypeScript, Nex
 - Toast notifications for all user-facing operations
 - Fully responsive — works on mobile and desktop
 
+
+## System Architecture
+
+> Next.js frontend communicates with the Express API over HTTPS, using short-lived JWT access tokens for protected routes and a long-lived httpOnly refresh token cookie for session persistence. Prisma manages all database operations against a Railway-hosted PostgreSQL instance. 
+<br>
+
+<img width="1541" height="833" alt="image" src="https://github.com/user-attachments/assets/895031f8-3410-4ff4-8a32-3f8e6573f444" />
+
 ## Local Development
 
 ### Prerequisites
@@ -39,7 +52,7 @@ A full-stack task management web application built with Node.js, TypeScript, Nex
 - Docker (for local PostgreSQL)
 - Git
 
-### 1 — Clone and install
+### 1. Clone and install
 
 ```bash
 git clone https://github.com/adrxkn/task-management-system.git
@@ -49,7 +62,7 @@ cd backend && npm install
 cd ../frontend && npm install
 ```
 
-### 2 — Start local database
+### 2. Start local database
 
 ```bash
 docker run --name taskflow-postgres \
@@ -61,7 +74,7 @@ docker run --name taskflow-postgres \
   -d postgres
 ```
 
-### 3 — Configure environment variables
+### 3. Configure environment variables
 
 Create `backend/.env`:
 
@@ -79,7 +92,7 @@ Create `frontend/.env.local`:
 NEXT_PUBLIC_API_URL=http://localhost:5000
 ```
 
-### 4 — Run migrations and start
+### 4. Run migrations and start
 
 ```bash
 # backend
