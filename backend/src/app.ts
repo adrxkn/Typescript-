@@ -10,9 +10,15 @@ const app = express()
 app.use(express.json())
 app.use(cookieParser())
 app.use(cors({
-  origin: env.nodeEnv === 'production'
-    ? process.env.FRONTEND_URL
-    : 'http://localhost:3000',
+  origin: (origin, callback) => {
+    if (!origin || origin === process.env.FRONTEND_URL ||
+        origin === 'http://localhost:3000' ||
+        origin.endsWith('.vercel.app')) {
+      callback(null, true)
+    } else {
+      callback(new Error('Not allowed by CORS'))
+    }
+  },
   credentials: true,
 }))
 
