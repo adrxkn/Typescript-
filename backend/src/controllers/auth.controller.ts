@@ -7,18 +7,12 @@ import { registerSchema, loginSchema } from '../utils/validation'
 const REFRESH_COOKIE_OPTIONS = {
   httpOnly: true,
   secure: process.env.NODE_ENV === 'production',
-  sameSite: 'strict' as const,
-  maxAge: 7 * 24 * 60 * 60 * 1000, 
+  sameSite: process.env.NODE_ENV === 'production' ? 'none' as const : 'lax' as const,
+  maxAge: 7 * 24 * 60 * 60 * 1000,
 }
 
 export const register = async (req: Request, res: Response): Promise<void> => {
-  console.log(process.env.DATABASE_URL)
   const result = registerSchema.safeParse(req.body)
-  console.log('safeParse result:', JSON.stringify(result, null, 2))
-  console.log('result.success:', result.success)
-  if (!result.success) {
-    console.log('zod errors:', JSON.stringify(result.error, null, 2))
-  }
 
   if (!result.success) {
     res.status(400).json({
@@ -243,6 +237,10 @@ export const logout = async (req: Request, res: Response): Promise<void> => {
     }
   }
 
-  res.clearCookie('refreshToken', REFRESH_COOKIE_OPTIONS)
+  res.clearCookie('refreshToken', {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === 'production',
+    sameSite: process.env.NODE_ENV === 'production' ? 'none' as const : 'lax' as const,
+  })
   res.status(200).json({ message: 'Logged out successfully' })
 }
